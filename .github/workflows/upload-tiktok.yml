@@ -1,0 +1,81 @@
+name: Upload Video to TikTok via Buffer
+
+on:
+  push:
+    paths:
+      - 'videos/*.mp4'
+    branches:
+      - main
+
+jobs:
+  upload-to-tiktok:
+    runs-on: ubuntu-latest
+    env:
+      BUFFER_ACCESS_TOKEN: ${{ secrets.BUFFER_ACCESS_TOKEN }}
+      BUFFER_PROFILE_ID: ${{ secrets.BUFFER_PROFILE_ID }}
+      GITHUB_REPO: ${{ github.repository }}
+      BUFFER_MEDIA_URL: https://raw.githubusercontent.com/${{ github.repository }}/main/videos/video_final_58.mp4
+      BUFFER_CAPTION: |
+        3 Hukum Psikologi yang Harus Kamu Tahu 🧠
+
+        1️⃣ Hukum Liking – Orang lebih suka kamu kalau kau suka pada mereka yang mirip denganmu.
+        2️⃣ Hukum Persisten – Mulai dari komplimen kecil sebelum minta yang besar.
+        3️⃣ Hukum Sosial Proof – Tunjukkan bukti suksesmu, jangan sekadar bilang.
+
+        Coba satu diantaranya hari ini! Selamat mencoba ✨
+
+        #psikologi #hukumpsikologi #tipspsikologi #tiktokindonesia #belajarpsikologi
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install requests
+        run: pip install requests
+
+      - name: Upload video to Buffer (TikTok)
+        env:
+          BUFFER_ACCESS_TOKEN: ${{ secrets.BUFFER_ACCESS_TOKEN }}
+          BUFFER_PROFILE_ID: ${{ secrets.BUFFER_PROFILE_ID }}
+          BUFFER_MEDIA_URL: ${{ env.BUFFER_MEDIA_URL }}
+          BUFFER_CAPTION: ${{ env.BUFFER_CAPTION }}
+          GITHUB_REPO: ${{ env.GITHUB_REPO }}
+        run: |
+          python3 - <<'PY'
+          import os, requests, sys
+
+          token = os.getenv("BUFFER_ACCESS_TOKEN")
+          profile_id = os.getenv("BUFFER_PROFILE_ID")
+          media_url = os.getenv("BUFFER_MEDIA_URL")
+          caption = os.getenv("BUFFER_CAPTION")
+          repo = os.getenv("GITHUB_REPO")
+
+          if not token or not profile_id or not media_url or not caption:
+              print("❌ Missing required env vars")
+              sys.exit(1)
+
+          url = "https://api.bufferapp.com/1/updates/create.json"
+          headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
+
+          payload = {
+              "profile_ids": [profile_id],
+              "text": caption,
+              "media": [{"link": media_url, "type": "video"}],
+              "now": True
+          }
+
+          resp = requests.post(url, headers=headers, json=payload, timeout=30)
+          print(f"Status: {resp.status_code}")
+          print(resp.text[:500])
+
+          if resp.status_code in (200, 201):
+              print("✅ SUCCESS – video posted to Buffer/Tiktok")
+          else:
+              print("❌ FAILED")
+              sys.exit(1)
+          PY

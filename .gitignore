@@ -1,0 +1,7 @@
+venv/
+.browser_session/
+*.wav
+scene_*.mp4
+silent.mp4
+output/
+production/
