@@ -53,7 +53,6 @@ jobs:
           profile_id = os.getenv("BUFFER_PROFILE_ID")
           media_url = os.getenv("BUFFER_MEDIA_URL")
           caption = os.getenv("BUFFER_CAPTION")
-          repo = os.getenv("GITHUB_REPO")
 
           if not token or not profile_id or not media_url or not caption:
               print("❌ Missing required env vars")
