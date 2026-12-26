@@ -6,6 +6,7 @@ on:
       - 'videos/*.mp4'
     branches:
       - main
+  workflow_dispatch:
 
 jobs:
   upload-to-tiktok:
@@ -19,7 +20,7 @@ jobs:
         3 Hukum Psikologi yang Harus Kamu Tahu 🧠
 
         1️⃣ Hukum Liking – Orang lebih suka kamu kalau kau suka pada mereka yang mirip denganmu.
-        2️⃣ Hukum Persisten – Mulai dari komplimen kecil sebelum minta yang besar.
+        2️⃣ Hukum Persisten – Mulai dengan komplimen kecil sebelum minta yang besar.
         3️⃣ Hukum Sosial Proof – Tunjukkan bukti suksesmu, jangan sekadar bilang.
 
         Coba satu diantaranya hari ini! Selamat mencoba ✨
@@ -72,7 +73,7 @@ jobs:
           print(f"Status: {resp.status_code}")
           print(resp.text[:500])
 
-          if resp.status_code in (200, 201):
+          if resp.status_code in (200, 210):
               print("✅ SUCCESS – video posted to Buffer/Tiktok")
           else:
               print("❌ FAILED")
